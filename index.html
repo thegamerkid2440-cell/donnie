@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Eye Challenge</title>
+
+<!-- MediaPipe Face Mesh -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: linear-gradient(
+        180deg,
+        #111827,
+        #020617
+    );
+
+    color: white;
+
+    font-family: Arial, sans-serif;
+
+    overflow: hidden;
+}
+
+
+/* =========================
+   GAME
+========================= */
+
+#game {
+    width: 100vw;
+    height: 100vh;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    position: relative;
+}
+
+
+/* =========================
+   TITLE
+========================= */
+
+#title {
+    position: absolute;
+
+    top: 20px;
+
+    font-size: 28px;
+
+    font-weight: bold;
+
+    text-align: center;
+}
+
+
+/* =========================
+   TIMER
+========================= */
+
+#timer {
+    position: absolute;
+
+    top: 65px;
+
+    font-size: 42px;
+
+    font-weight: bold;
+}
+
+
+/* =========================
+   CHARACTER
+========================= */
+
+#character {
+    position: relative;
+
+    width: 280px;
+    height: 360px;
+
+    margin-top: 40px;
+}
+
+
+/* HEAD */
+
+#head {
+    position: absolute;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    top: 20px;
+
+    width: 190px;
+    height: 230px;
+
+    background: #d99a6c;
+
+    border-radius:
+        45% 45% 48% 48%;
+
+    border: 4px solid #111;
+
+    overflow: hidden;
+}
+
+
+/* HAIR */
+
+#hair {
+    position: absolute;
+
+    top: -10px;
+    left: 10px;
+
+    width: 170px;
+    height: 75px;
+
+    background: #171717;
+
+    border-radius:
+        60% 60% 30% 30%;
+}
+
+
+/* EYES */
+
+.eye {
+    position: absolute;
+
+    top: 90px;
+
+    width: 45px;
+    height: 25px;
+
+    background: white;
+
+    border-radius: 50%;
+
+    border: 3px solid #222;
+
+    overflow: hidden;
+
+    transition:
+        height 0.08s,
+        top 0.08s;
+}
+
+
+#leftEye {
+    left: 35px;
+}
+
+#rightEye {
+    right: 35px;
+}
+
+
+/* PUPILS */
+
+.pupil {
+    position: absolute;
+
+    width: 12px;
+    height: 12px;
+
+    background: #111;
+
+    border-radius: 50%;
+
+    left: 50%;
+    top: 50%;
+
+    transform:
+        translate(-50%, -50%);
+}
+
+
+/* NOSE */
+
+#nose {
+    position: absolute;
+
+    top: 112px;
+    left: 50%;
+
+    transform:
+        translateX(-50%);
+
+    width: 20px;
+    height: 45px;
+
+    border-left: 3px solid #9b6848;
+
+    border-radius: 50%;
+}
+
+
+/* MOUTH */
+
+#mouth {
+    position: absolute;
+
+    left: 50%;
+
+    transform:
+        translateX(-50%);
+
+    bottom: 45px;
+
+    width: 65px;
+    height: 18px;
+
+    background: #421b1b;
+
+    border-radius:
+        0 0 50px 50px;
+}
+
+
+/* BODY */
+
+#body {
+    position: absolute;
+
+    bottom: 0;
+
+    left: 50%;
+
+    transform:
+        translateX(-50%);
+
+    width: 220px;
+    height: 130px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #111827,
+            #2563eb,
+            #111827
+        );
+
+    border-radius:
+        30px 30px 10px 10px;
+
+    border: 4px solid #111;
+}
+
+
+/* =========================
+   CAMERA
+========================= */
+
+#cameraBox {
+    position: absolute;
+
+    right: 15px;
+    bottom: 15px;
+
+    width: 220px;
+    height: 165px;
+
+    background: black;
+
+    border: 3px solid white;
+
+    border-radius: 15px;
+
+    overflow: hidden;
+}
+
+
+#camera {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transform: scaleX(-1);
+}
+
+
+/* =========================
+   START BUTTON
+========================= */
+
+#startButton {
+    position: absolute;
+
+    bottom: 25px;
+    left: 50%;
+
+    transform:
+        translateX(-50%);
+
+    padding: 14px 30px;
+
+    border: none;
+
+    border-radius: 15px;
+
+    background: #22c55e;
+
+    color: white;
+
+    font-size: 20px;
+
+    font-weight: bold;
+}
+
+
+/* =========================
+   GAME OVER / WIN
+========================= */
+
+#message {
+    position: absolute;
+
+    inset: 0;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-direction: column;
+
+    background:
+        rgba(0,0,0,.85);
+
+    z-index: 20;
+
+    text-align: center;
+}
+
+
+#message h1 {
+    font-size: 45px;
+
+    margin: 10px;
+}
+
+
+#message p {
+    font-size: 20px;
+}
+
+
+#restart {
+    padding: 13px 25px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: #2563eb;
+
+    color: white;
+
+    font-size: 18px;
+
+    font-weight: bold;
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+#status {
+    position: absolute;
+
+    top: 115px;
+
+    font-size: 16px;
+
+    opacity: .8;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div id="game">
+
+    <div id="title">
+        👁️ EYE CHALLENGE
+    </div>
+
+
+    <div id="timer">
+        10
+    </div>
+
+
+    <div id="status">
+        Keep your eyes open!
+    </div>
+
+
+    <!-- CHARACTER -->
+
+    <div id="character">
+
+        <div id="head">
+
+            <div id="hair"></div>
+
+
+            <div class="eye" id="leftEye">
+
+                <div
+                    class="pupil"
+                    id="leftPupil">
+                </div>
+
+            </div>
+
+
+            <div class="eye" id="rightEye">
+
+                <div
+                    class="pupil"
+                    id="rightPupil">
+                </div>
+
+            </div>
+
+
+            <div id="nose"></div>
+
+
+            <div id="mouth"></div>
+
+        </div>
+
+
+        <div id="body"></div>
+
+    </div>
+
+
+    <!-- CAMERA -->
+
+    <div id="cameraBox">
+
+        <video
+            id="camera"
+            autoplay
+            playsinline>
+        </video>
+
+    </div>
+
+
+    <button id="startButton">
+        📷 Start
+    </button>
+
+
+    <!-- RESULT -->
+
+    <div id="message">
+
+        <h1 id="messageTitle">
+            Game Over
+        </h1>
+
+        <p id="messageText">
+            You closed your eyes!
+        </p>
+
+        <button id="restart">
+            🔄 Start Over
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   ELEMENTS
+===================================================== */
+
+const video =
+    document.getElementById(
+        "camera"
+    );
+
+
+const timerElement =
+    document.getElementById(
+        "timer"
+    );
+
+
+const statusElement =
+    document.getElementById(
+        "status"
+    );
+
+
+const message =
+    document.getElementById(
+        "message"
+    );
+
+
+const messageTitle =
+    document.getElementById(
+        "messageTitle"
+    );
+
+
+const messageText =
+    document.getElementById(
+        "messageText"
+    );
+
+
+const startButton =
+    document.getElementById(
+        "startButton"
+    );
+
+
+const restartButton =
+    document.getElementById(
+        "restart"
+    );
+
+
+const leftEye =
+    document.getElementById(
+        "leftEye"
+    );
+
+
+const rightEye =
+    document.getElementById(
+        "rightEye"
+    );
+
+
+const leftPupil =
+    document.getElementById(
+        "leftPupil"
+    );
+
+
+const rightPupil =
+    document.getElementById(
+        "rightPupil"
+    );
+
+
+/* =====================================================
+   GAME VARIABLES
+===================================================== */
+
+let cameraStream = null;
+
+let faceMesh = null;
+
+let gameRunning = false;
+
+let gameFinished = false;
+
+let startTime = 0;
+
+let timerInterval = null;
+
+
+/* =====================================================
+   CAMERA
+===================================================== */
+
+async function startCamera() {
+
+    try {
+
+        cameraStream =
+            await navigator
+            .mediaDevices
+            .getUserMedia({
+
+                video: {
+                    facingMode: "user",
+                    width: 1280,
+                    height: 720
+                },
+
+                audio: false
+
+            });
+
+
+        video.srcObject =
+            cameraStream;
+
+
+        await video.play();
+
+
+        statusElement.textContent =
+            "👀 Get ready...";
+
+
+        setupFaceMesh();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        statusElement.textContent =
+            "❌ Camera permission denied.";
+
+    }
+
+}
+
+
+/* =====================================================
+   FACE MESH
+===================================================== */
+
+function setupFaceMesh() {
+
+    faceMesh =
+        new FaceMesh({
+
+            locateFile:
+                file => {
+
+                    return (
+                        "https://cdn.jsdelivr.net/npm/" +
+                        "@mediapipe/face_mesh/" +
+                        file
+                    );
+
+                }
+
+        });
+
+
+    faceMesh.setOptions({
+
+        maxNumFaces: 1,
+
+        refineLandmarks: true,
+
+        minDetectionConfidence:
+            0.5,
+
+        minTrackingConfidence:
+            0.5
+
+    });
+
+
+    faceMesh.onResults(
+        handleFace
+    );
+
+
+    faceLoop();
+
+}
+
+
+/* =====================================================
+   FACE LOOP
+===================================================== */
+
+async function faceLoop() {
+
+    if (
+        faceMesh &&
+        video.readyState >= 2
+    ) {
+
+        try {
+
+            await faceMesh.send({
+                image: video
+            });
+
+        } catch(error) {
+
+            console.log(error);
+
+        }
+
+    }
+
+
+    requestAnimationFrame(
+        faceLoop
+    );
+
+}
+
+
+/* =====================================================
+   EYE TRACKING
+===================================================== */
+
+function distance(a, b) {
+
+    const x =
+        a.x - b.x;
+
+    const y =
+        a.y - b.y;
+
+    return Math.sqrt(
+        x * x +
+        y * y
+    );
+
+}
+
+
+/*
+Eye Aspect Ratio.
+
+Higher = eye open.
+
+Lower = eye closed.
+*/
+
+function eyeRatio(
+    top,
+    bottom,
+    left,
+    right
+) {
+
+    const vertical =
+        distance(
+            top,
+            bottom
+        );
+
+    const horizontal =
+        distance(
+            left,
+            right
+        );
+
+
+    return (
+        vertical /
+        horizontal
+    );
+
+}
+
+
+/* =====================================================
+   FACE RESULT
+===================================================== */
+
+function handleFace(results) {
+
+    if (
+        !results.multiFaceLandmarks ||
+        results.multiFaceLandmarks.length === 0
+    ) {
+
+        statusElement.textContent =
+            "👤 Put your face in the camera";
+
+        return;
+
+    }
+
+
+    const face =
+        results.multiFaceLandmarks[0];
+
+
+    /*
+    MediaPipe eye landmarks.
+    */
+
+    const leftRatio =
+        eyeRatio(
+
+            face[159],
+            face[145],
+
+            face[33],
+            face[133]
+
+        );
+
+
+    const rightRatio =
+        eyeRatio(
+
+            face[386],
+            face[374],
+
+            face[362],
+            face[263]
+
+        );
+
+
+    const average =
+        (
+            leftRatio +
+            rightRatio
+        ) / 2;
+
+
+    /*
+    Eye is considered closed
+    when the ratio becomes small.
+    */
+
+    const eyesClosed =
+        average < 0.18;
+
+
+    /* =========================
+       CHARACTER EYES
+    ========================= */
+
+    if (eyesClosed) {
+
+        leftEye.style.height =
+            "4px";
+
+        rightEye.style.height =
+            "4px";
+
+        leftEye.style.top =
+            "101px";
+
+        rightEye.style.top =
+            "101px";
+
+    } else {
+
+        leftEye.style.height =
+            "25px";
+
+        rightEye.style.height =
+            "25px";
+
+        leftEye.style.top =
+            "90px";
+
+        rightEye.style.top =
+            "90px";
+
+    }
+
+
+    /*
+    Eye movement.
+
+    Use the nose position to
+    move the character's pupils.
+    */
+
+    const nose =
+        face[1];
+
+
+    const eyeX =
+        (nose.x - 0.5) * 25;
+
+
+    const eyeY =
+        (nose.y - 0.5) * 15;
+
+
+    leftPupil.style.transform =
+        `translate(
+            calc(-50% + ${eyeX}px),
+            calc(-50% + ${eyeY}px)
+        )`;
+
+
+    rightPupil.style.transform =
+        `translate(
+            calc(-50% + ${eyeX}px),
+            calc(-50% + ${eyeY}px)
+        )`;
+
+
+    /* =========================
+       GAME
+    ========================= */
+
+    if (
+        gameRunning &&
+        !gameFinished &&
+        eyesClosed
+    ) {
+
+        gameOver();
+
+    }
+
+}
+
+
+/* =====================================================
+   START GAME
+===================================================== */
+
+async function startGame() {
+
+    if (!cameraStream) {
+
+        await startCamera();
+
+        /*
+        Give camera a moment
+        to start.
+        */
+
+        setTimeout(
+            startGame,
+            1200
+        );
+
+        return;
+
+    }
+
+
+    gameFinished = false;
+
+    gameRunning = true;
+
+    startTime =
+        Date.now();
+
+
+    message.style.display =
+        "none";
+
+
+    statusElement.textContent =
+        "👀 KEEP YOUR EYES OPEN!";
+
+
+    timerElement.textContent =
+        "10";
+
+
+    clearInterval(
+        timerInterval
+    );
+
+
+    timerInterval =
+        setInterval(
+            updateTimer,
+            50
+        );
+
+}
+
+
+/* =====================================================
+   TIMER
+===================================================== */
+
+function updateTimer() {
+
+    if (
+        !gameRunning ||
+        gameFinished
+    ) {
+
+        return;
+
+    }
+
+
+    const elapsed =
+        (Date.now() -
+        startTime) /
+        1000;
+
+
+    const remaining =
+        Math.max(
+            0,
+            10 - elapsed
+        );
+
+
+    timerElement.textContent =
+        remaining
+        .toFixed(1);
+
+
+    if (
+        elapsed >= 10
+    ) {
+
+        winGame();
+
+    }
+
+}
+
+
+/* =====================================================
+   GAME OVER
+===================================================== */
+
+function gameOver() {
+
+    if (gameFinished) {
+        return;
+    }
+
+
+    gameFinished = true;
+
+    gameRunning = false;
+
+
+    clearInterval(
+        timerInterval
+    );
+
+
+    messageTitle.textContent =
+        "💀 GAME OVER";
+
+
+    messageText.textContent =
+        "You closed your eyes!";
+
+
+    message.style.display =
+        "flex";
+
+
+    statusElement.textContent =
+        "Try again! 👀";
+
+}
+
+
+/* =====================================================
+   WIN
+===================================================== */
+
+function winGame() {
+
+    if (gameFinished) {
+        return;
+    }
+
+
+    gameFinished = true;
+
+    gameRunning = false;
+
+
+    clearInterval(
+        timerInterval
+    );
+
+
+    timerElement.textContent =
+        "0.0";
+
+
+    messageTitle.textContent =
+        "🏆 GOOD JOB!";
+
+
+    messageText.textContent =
+        "You kept your eyes open for 10 seconds!";
+
+
+    message.style.display =
+        "flex";
+
+
+    statusElement.textContent =
+        "You did it! 🎉";
+
+}
+
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+startButton.onclick =
+    function() {
+
+        startGame();
+
+    };
+
+
+restartButton.onclick =
+    function() {
+
+        message.style.display =
+            "none";
+
+        timerElement.textContent =
+            "10";
+
+        startGame();
+
+    };
+
+
+</script>
+
+</body>
+</html>
